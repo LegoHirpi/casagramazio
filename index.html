@@ -233,6 +233,19 @@ label.f{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}
 .mcol .mb i{display:block;width:100%;background:var(--green);border-radius:6px 6px 0 0}
 .mcol .ml{font-size:12px;font-weight:600;text-transform:capitalize}
 input.bigin{font-size:24px;font-weight:700}
+.bigbtns3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:0 0 14px}
+.bigbtns3 .btn{padding:13px 6px;font-size:15px}
+.btn.ok{background:var(--green);color:#fff;box-shadow:none}
+.pos{color:var(--green)} .neg{color:var(--danger)}
+.budsum{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.budsum b{display:block;font-size:19px;margin-top:2px}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--bg);border-radius:12px;padding:4px;gap:4px;margin:8px 0 2px}
+.seg button{border:0;border-radius:9px;padding:9px;font-weight:700;background:transparent;color:var(--muted)}
+.seg button.on{background:var(--card);color:var(--ink);box-shadow:var(--shadow)}
+.seg button.on[data-t=entrata]{color:var(--green)}
+.mcol .mb.two{gap:2px;background:none;width:72%}
+.mcol .mb.two i{flex:1;background:var(--danger);opacity:.85}
+.mcol .mb.two i.in{background:var(--green)}
 /* modal + toast */
 .ov{position:fixed;inset:0;background:rgba(10,14,24,.45);display:flex;align-items:flex-end;justify-content:center;z-index:50}
 @media (min-width:600px){.ov{align-items:center}}
@@ -448,7 +461,7 @@ var GUESS = [
   [/(biscott|nutella|marmellat|confettur|cereal|fette biscottat|merendin|cornett|brioche|budin|miele|crema spalmabil|burro d.arachid|crostat|plumcake)/, 'Dolci per la colazione'],
   [/(prosciutt|bistecc|pollo|tacchin|manzo|maial|vitell|salsicc|macinat|salame|mortadell|bresaol|speck|wurstel|hamburger|fesa|lonza|cotolett|petto|polpett|coscia|sovracosc|arrosto|carne|affettat)/, 'Carne e affettati'],
   [/(passata|pelati|polpa di pomodoro|sugo pronto|concentrato di pomodoro)/, 'Dispensa'],
-  [/(pesce|merluzz|salmon|tonno|orata|spigol|branzin|trota|platess|sogliol|nasell|sgombr|vongol|alic|gamber|pesce spada|calamar|cozze|baccal)/, 'Pesce'],
+  [/(sardin|acciug|pesce|merluzz|salmon|tonno|orata|spigol|branzin|trota|platess|sogliol|nasell|sgombr|vongol|alic|gamber|pesce spada|calamar|cozze|baccal)/, 'Pesce'],
   [/(latte|parmigian|grana|uov|yogurt|mozzarell|ricott|stracchin|formagg|burro|panna|primo sale|crescenz|caciott|asiago|fontina|scamorz|provola|mascarpone|philadelphia)/, 'Latticini e uova'],
   [/(pane|pasta|riso|farro|orzo|couscous|gnocchi|lasagn|cannellon|raviol|pastina|polenta|farina|grissin|cracker|taralli|crostin|piadin|fusilli|spaghett|penne|miglio|tagliatell|tortellin|fettuccin|pan grattat|pangrattat)/, 'Pane, pasta e cereali'],
   [/(mel[ae]\b|mele|pere|banan|aranc|mandarin|limon|kiwi|uva|frag|pesch|albicocc|frutta|insalat|lattug|pomodor|carot|zucchin|zucca|patat|cipoll|aglio|finocch|spinac|biet|brocc|cavol|piselli freschi|fagiolin|cetriol|melanzan|peperon|funghi|basilic|prezzemol|rosmarin|salvia|sedano|verdur|rucola)/, 'Frutta e verdura'],
@@ -1711,6 +1724,10 @@ VIEWS.settings = function(){
     '<div class="card"><label class="f" style="margin-top:0">Aspetto</label><select id="themeSel">'+opts([['sera','Automatico: scuro di sera (19–7)'],['system','Come il telefono'],['light','Sempre chiaro'],['dark','Sempre scuro']],S.theme)+'</select></div>'+
     '<div class="card"><label class="f" style="margin-top:0">Questa settimana corrisponde alla settimana del menu n°</label><div class="row" style="flex-wrap:nowrap"><select id="wkSel">'+[1,2,3,4].map(function(n){return '<option'+(n===c.w+1?' selected':'')+'>'+n+'</option>';}).join('')+'</select><button class="btn primary" data-act="saveWeek">Salva</button></div><p class="small muted">Vale per tutti: il ciclo di 28 giorni ripartirà da qui.</p></div>'+
     '<div class="card"><div class="row"><button class="btn" data-act="go" data-v="cats">🗂 Ordine categorie spesa</button><button class="btn" data-act="go" data-v="prodotti">🏷 Prodotti salvati</button><button class="btn" data-act="go" data-v="piatti">🍳 Piatti extra e rotazione</button></div></div>'+
+    '<div class="card"><h3>🎤 Comandi vocali</h3><p class="small muted" style="margin-top:0">Dite a Google Home o al telefono «Hey Google, crea un\u2019attività:» seguito da:</p><ul class="ingl small">'+
+      '<li><b>spesa sardine</b> · <b>spesa latte, pane e uova</b></li><li><b>spesa 500 grammi di pollo</b> · <b>compra il detersivo</b></li>'+
+      '<li><b>budget 15 euro Sole365</b> · <b>budget ieri 40 euro benzina</b></li><li><b>ho speso 23 euro e 50 in farmacia</b></li><li><b>entrata 50 euro reso Amazon</b> · <b>entrata 200 euro giroconto</b></li></ul>'+
+      '<p class="small muted" style="margin-bottom:0">In un paio di minuti compare qui. Se Google Tasks mostra «⚠️ Non capito», riprova con un\u2019altra frase o aggiungilo a mano.</p></div>'+
     '<div class="card small muted">Agenda: Google Calendar «'+esc(S.settings.calName||'Famiglia')+'».<br>Tutto il resto: Google Sheet «Dati app famiglia» nel Drive di chi ha pubblicato l’app.<br>I dati si aggiornano da soli, oppure con il tasto ↻ in alto.</div>';
 };
 ACT.saveName = function(){
@@ -1742,111 +1759,130 @@ VIEWS.prodotti = function(){
 ACT.prDel = function(el){ var id=el.getAttribute('data-id'); save('deleteProdotto',[id], function(){ S.prodotti=S.prodotti.filter(function(p){return p.id!==id;}); }).catch(function(){}); };
 
 /* =========================================================
-   BUDGET: spese di famiglia divise per mese
+   BUDGET: uscite ed entrate di famiglia, divise per mese
    ========================================================= */
 var BUD_CATS = [
   {k:'Spesa alimentare', ic:'🛒', col:'#2f7d4f'}, {k:'Casa e bollette', ic:'🏠', col:'#2c5d9e'}, {k:'Auto e trasporti', ic:'🚗', col:'#6b6f7a'},
   {k:'Bambini e scuola', ic:'🎒', col:'#e0702a'}, {k:'Salute', ic:'💊', col:'#c0392b'}, {k:'Svago e uscite', ic:'🍕', col:'#8e44ad'},
   {k:'Abbigliamento', ic:'👕', col:'#d4a017'}, {k:'Regali', ic:'🎁', col:'#d35d8e'}, {k:'Altro', ic:'📦', col:'#8a6f4d'}
 ];
-function budCat(k){ for (var i=0;i<BUD_CATS.length;i++) if (BUD_CATS[i].k===k) return BUD_CATS[i]; return BUD_CATS[BUD_CATS.length-1]; }
+var ENT_CATS = [ {k:'Investimento', ic:'📈', col:'#1f8a70'}, {k:'Giroconto', ic:'🔁', col:'#2c5d9e'}, {k:'Rimborso/Reso', ic:'↩️', col:'#b8681a'} ];
+function isEntrata(s){ return s && s.tipo==='entrata'; }
+function budCat(k, entrata){ var L=entrata?ENT_CATS:BUD_CATS; for (var i=0;i<L.length;i++) if (L[i].k===k) return L[i]; return entrata ? {k:k, ic:'💶', col:'#1f8a70'} : BUD_CATS[BUD_CATS.length-1]; }
 function euro(n){ return (Number(n)||0).toLocaleString('it-IT',{style:'currency',currency:'EUR'}); }
-function parseEuro(s){ s=String(s||'').replace(/[\s€]/g,''); if (s.indexOf(',')>=0) s=s.replace(/\./g,'').replace(',','.'); var n=parseFloat(s); return isNaN(n)?0:Math.round(n*100)/100; }
+function parseEuro(s){ s=String(s||'').replace(/[\s€]/g,''); if (s.indexOf(',')>=0 || /^\d{1,3}(\.\d{3})+$/.test(s)) s=s.replace(/\./g,'').replace(',','.'); var n=parseFloat(s); return isNaN(n)?0:Math.round(n*100)/100; }
 function ymKey(d){ return d.getFullYear()+'-'+pad(d.getMonth()+1); }
 function ymLabel(ym){ var a=ym.split('-'); return MESI[+a[1]-1]+' '+a[0]; }
 function ymShift(ym,n){ var a=ym.split('-'); return ymKey(new Date(+a[0], +a[1]-1+n, 1)); }
-function speseMese(ym){ return (S.spese||[]).filter(function(s){ return String(s.data).slice(0,7)===ym; }).sort(function(a,b){ return b.data.localeCompare(a.data) || b.creato-a.creato; }); }
+function movMese(ym){ return (S.spese||[]).filter(function(s){ return String(s.data).slice(0,7)===ym; }).sort(function(a,b){ return b.data.localeCompare(a.data) || b.creato-a.creato; }); }
+function speseMese(ym){ return movMese(ym).filter(function(s){ return !isEntrata(s); }); }
+function entrateMese(ym){ return movMese(ym).filter(isEntrata); }
 function sum(list){ return Math.round(list.reduce(function(t,s){ return t+(Number(s.importo)||0); },0)*100)/100; }
+function catBars(list, tot, entrata){
+  var byC={}; list.forEach(function(s){ byC[s.categoria]=(byC[s.categoria]||0)+s.importo; });
+  var ck=Object.keys(byC).sort(function(a,b){ return byC[b]-byC[a]; }), max=byC[ck[0]];
+  return ck.map(function(k){ var c=budCat(k,entrata); return '<div class="bcat"><div class="spread small"><span>'+c.ic+' '+esc(k)+'</span><b>'+esc(euro(byC[k]))+' <span class="muted" style="font-weight:500">'+Math.round(byC[k]/tot*100)+'%</span></b></div><div class="bar thin"><i style="width:'+(byC[k]/max*100).toFixed(1)+'%;background:'+c.col+'"></i></div></div>'; }).join('');
+}
 
 VIEWS.budget = function(){
-  var ym = S.budMonth || (S.budMonth = ymKey(today())), list = speseMese(ym), tot = sum(list), bud = +S.settings.budget || 0;
-  var html = '<div class="card"><div class="calhead" style="margin:0"><button class="iconbtn" data-act="budMon" data-n="-1" aria-label="Mese precedente">‹</button><h2 style="text-transform:none;font-size:18px;text-align:center">Spese di '+esc(ymLabel(ym))+'</h2><button class="iconbtn" data-act="budMon" data-n="1" aria-label="Mese successivo">›</button></div></div>';
+  var ym = S.budMonth || (S.budMonth = ymKey(today())), all = movMese(ym), usc = speseMese(ym), ent = entrateMese(ym);
+  var tu = sum(usc), te = sum(ent), saldo = Math.round((te-tu)*100)/100, bud = +S.settings.budget || 0;
+  var html = '<div class="card"><div class="calhead" style="margin:0"><button class="iconbtn" data-act="budMon" data-n="-1" aria-label="Mese precedente">‹</button><h2 style="text-transform:none;font-size:18px;text-align:center">'+esc(cap(ymLabel(ym)))+'</h2><button class="iconbtn" data-act="budMon" data-n="1" aria-label="Mese successivo">›</button></div></div>';
   // riepilogo
-  html += '<div class="card"><div class="small muted">Totale del mese · '+list.length+(list.length===1?' spesa':' spese')+'</div><div class="budtot">'+esc(euro(tot))+'</div>';
+  html += '<div class="card"><div class="small muted">Uscite del mese · '+usc.length+(usc.length===1?' spesa':' spese')+'</div><div class="budtot">'+esc(euro(tu))+'</div>';
   if (bud){
-    var pc=Math.min(100, tot/bud*100), over=tot>bud;
-    html += '<div class="bar"><i style="width:'+pc.toFixed(1)+'%;background:'+(over?'var(--danger)':(pc>80?'var(--glow)':'var(--green)'))+'"></i></div><div class="small '+(over?'late':'muted')+'" style="margin-top:4px">'+(over?'Budget superato di '+esc(euro(tot-bud)):'Restano '+esc(euro(bud-tot)))+' su '+esc(euro(bud))+' · <a href="#" data-act="budSet">cambia</a></div>';
+    var pc=Math.min(100, tu/bud*100), over=tu>bud;
+    html += '<div class="bar"><i style="width:'+pc.toFixed(1)+'%;background:'+(over?'var(--danger)':(pc>80?'var(--glow)':'var(--green)'))+'"></i></div><div class="small '+(over?'late':'muted')+'" style="margin-top:4px">'+(over?'Budget superato di '+esc(euro(tu-bud)):'Restano '+esc(euro(bud-tu)))+' su '+esc(euro(bud))+' · <a href="#" data-act="budSet">cambia</a></div>';
   } else html += '<div class="small" style="margin-top:4px"><a href="#" data-act="budSet">Imposta un budget mensile</a></div>';
-  var byP={}; list.forEach(function(s){ var k=s.chi||'—'; byP[k]=(byP[k]||0)+s.importo; });
-  var pk=Object.keys(byP);
-  if (pk.length>1 || (pk.length===1 && pk[0]!=='—')) html += '<div class="row" style="margin-top:10px">'+pk.map(function(k){ return '<span class="chip blue">'+esc(k==='—'?'Non indicato':k)+' · '+esc(euro(byP[k]))+'</span>'; }).join('')+'</div>';
-  html += '</div>';
-  html += '<div class="bigbtns"><button class="btn primary" data-act="budNew">+ Aggiungi spesa</button><button class="btn" data-act="budXlsx" '+(list.length?'':'disabled')+'>📊 Scarica Excel</button></div>';
-  // per categoria
-  if (list.length){
-    var byC={}; list.forEach(function(s){ byC[s.categoria]=(byC[s.categoria]||0)+s.importo; });
-    var ck=Object.keys(byC).sort(function(a,b){ return byC[b]-byC[a]; }), max=byC[ck[0]];
-    html += '<div class="card"><h3>Per categoria</h3>'+ck.map(function(k){ var c=budCat(k); return '<div class="bcat"><div class="spread small"><span>'+c.ic+' '+esc(k)+'</span><b>'+esc(euro(byC[k]))+' <span class="muted" style="font-weight:500">'+Math.round(byC[k]/tot*100)+'%</span></b></div><div class="bar thin"><i style="width:'+(byC[k]/max*100).toFixed(1)+'%;background:'+c.col+'"></i></div></div>'; }).join('')+'</div>';
-    // elenco per giorno
-    html += '<div class="card" style="padding:6px 16px 10px"><h3 style="margin:10px 0 4px">Tutte le spese</h3>';
+  html += '<div class="grid2 budsum"><div><span class="small muted">Entrate</span><b class="pos">+ '+esc(euro(te))+'</b></div><div><span class="small muted">Saldo del mese</span><b class="'+(saldo<0?'neg':'pos')+'">'+(saldo<0?'− ':'+ ')+esc(euro(Math.abs(saldo)))+'</b></div></div></div>';
+  html += '<div class="bigbtns3"><button class="btn primary" data-act="budNew" data-t="uscita">− Uscita</button><button class="btn ok" data-act="budNew" data-t="entrata">+ Entrata</button><button class="btn" data-act="budXlsx" '+(all.length?'':'disabled')+'>📊 Excel</button></div>';
+  if (usc.length) html += '<div class="card"><h3>Uscite per categoria</h3>'+catBars(usc, tu, false)+'</div>';
+  if (ent.length) html += '<div class="card"><h3>Entrate per categoria</h3>'+catBars(ent, te, true)+'</div>';
+  if (all.length){
+    html += '<div class="card" style="padding:6px 16px 10px"><h3 style="margin:10px 0 4px">Tutti i movimenti</h3>';
     var last='';
-    list.forEach(function(s){
-      if (s.data!==last){ var dd=parseYmd(s.data); html+='<div class="small muted" style="margin:10px 0 2px;font-weight:700">'+esc(cap(fmtLong(dd)))+'</div>'; last=s.data; }
-      var c=budCat(s.categoria);
-      html += '<button class="bitem" data-act="budEdit" data-id="'+esc(s.id)+'"><span class="bic">'+c.ic+'</span><span class="grow"><div>'+esc(s.descrizione||s.categoria)+'</div><div class="small muted">'+esc(s.categoria)+(s.chi?' · pagato da '+esc(s.chi):'')+'</div></span><b>'+esc(euro(s.importo))+'</b></button>';
+    all.forEach(function(s){
+      if (s.data!==last){ html+='<div class="small muted" style="margin:10px 0 2px;font-weight:700">'+esc(cap(fmtLong(parseYmd(s.data))))+'</div>'; last=s.data; }
+      var e=isEntrata(s), c=budCat(s.categoria,e);
+      html += '<button class="bitem" data-act="budEdit" data-id="'+esc(s.id)+'"><span class="bic">'+c.ic+'</span><span class="grow"><div>'+esc(s.descrizione||s.categoria)+'</div><div class="small muted">'+(e?'Entrata · ':'')+esc(s.categoria)+'</div></span><b class="'+(e?'pos':'')+'">'+(e?'+ ':'')+esc(euro(s.importo))+'</b></button>';
     });
     html += '</div>';
-  } else html += '<div class="card empty">Nessuna spesa a '+esc(ymLabel(ym).split(' ')[0])+'.<br>Tocca «+ Aggiungi spesa» per iniziare.</div>';
+  } else html += '<div class="card empty">Nessun movimento a '+esc(ymLabel(ym).split(' ')[0])+'.<br>Tocca «− Uscita» o «+ Entrata» per iniziare.</div>';
   // ultimi mesi
   var months=[], cur=ymKey(today());
   for (var i=5;i>=0;i--) months.push(ymShift(cur,-i));
-  var tots=months.map(function(m){ return sum(speseMese(m)); }), mx=Math.max.apply(null,tots.concat([1]));
-  html += '<div class="card"><h3>Ultimi 6 mesi</h3><div class="months">'+months.map(function(m,i){ return '<button class="mcol'+(m===ym?' on':'')+'" data-act="budGo" data-m="'+m+'"><span class="mv">'+(tots[i]?esc(euro(tots[i]).replace(/,\d\d\s?€/,' €')):'–')+'</span><span class="mb"><i style="height:'+(tots[i]/mx*100).toFixed(1)+'%"></i></span><span class="ml">'+esc(MESI[+m.split('-')[1]-1].slice(0,3))+'</span></button>'; }).join('')+'</div></div>';
+  var tots=months.map(function(m){ return sum(speseMese(m)); }), tent=months.map(function(m){ return sum(entrateMese(m)); }), mx=Math.max.apply(null,tots.concat(tent,[1]));
+  html += '<div class="card"><h3>Ultimi 6 mesi</h3><div class="months">'+months.map(function(m,i){ return '<button class="mcol'+(m===ym?' on':'')+'" data-act="budGo" data-m="'+m+'"><span class="mv">'+(tots[i]?esc(euro(tots[i]).replace(/,\d\d\s?€/,' €')):'–')+'</span><span class="mb two"><i style="height:'+(tots[i]/mx*100).toFixed(1)+'%"></i><i class="in" style="height:'+(tent[i]/mx*100).toFixed(1)+'%"></i></span><span class="ml">'+esc(MESI[+m.split('-')[1]-1].slice(0,3))+'</span></button>'; }).join('')+
+    '</div><div class="legend" style="margin-top:8px"><span><i style="background:var(--danger)"></i>Uscite</span><span><i style="background:var(--green)"></i>Entrate</span></div></div>';
   return html;
 };
 ACT.budMon = function(el){ S.budMonth=ymShift(S.budMonth,+el.getAttribute('data-n')); render(); };
 ACT.budGo = function(el){ S.budMonth=el.getAttribute('data-m'); render(); };
-ACT.budNew = function(){
-  var ym=S.budMonth, d = ym===ymKey(today()) ? ymd(today()) : ym+'-01';
-  budForm({data:d, chi:S.name, categoria:'Spesa alimentare'});
+ACT.budNew = function(el){
+  var ym=S.budMonth, d = ym===ymKey(today()) ? ymd(today()) : ym+'-01', t=el.getAttribute('data-t')||'uscita';
+  budForm({data:d, tipo:t, categoria: t==='entrata' ? 'Rimborso/Reso' : 'Spesa alimentare'});
 };
 ACT.budEdit = function(el){ var id=el.getAttribute('data-id'); budForm((S.spese||[]).filter(function(s){ return s.id===id; })[0]); };
+function budCatPick(entrata, sel){
+  return (entrata?ENT_CATS:BUD_CATS).map(function(c){ return '<button type="button" class="'+(c.k===sel?'on':'')+'" data-act="bdPick" data-k="'+esc(c.k)+'">'+c.ic+' '+esc(c.k)+'</button>'; }).join('');
+}
 function budForm(s){
-  S.budEdit=s; var pp=persone(); if (s.chi && pp.indexOf(s.chi)<0) pp.push(s.chi);
-  var descs={}; (S.spese||[]).forEach(function(x){ if (x.descrizione) descs[x.descrizione]=1; });
-  openModal('<h2>'+(s.id?'Spesa':'Nuova spesa')+'</h2>'+
+  S.budEdit=s; S.bdTipo = s.tipo==='entrata' ? 'entrata' : 'uscita'; S.bdTouched=false;
+  var e=S.bdTipo==='entrata', descs={}; (S.spese||[]).forEach(function(x){ if (x.descrizione) descs[x.descrizione]=1; });
+  openModal('<h2 id="bdH">'+(s.id?(e?'Entrata':'Uscita'):(e?'Nuova entrata':'Nuova uscita'))+'</h2>'+
+    '<div class="seg" id="bdTipo"><button type="button" class="'+(e?'':'on')+'" data-act="bdTipo" data-t="uscita">− Uscita</button><button type="button" class="'+(e?'on':'')+'" data-act="bdTipo" data-t="entrata">+ Entrata</button></div>'+
     '<label class="f">Importo (€)</label><input type="text" inputmode="decimal" id="bdI" class="bigin" value="'+(s.importo?esc(String(s.importo).replace('.',',')):'')+'" placeholder="0,00" autocomplete="off">'+
-    '<label class="f">Descrizione</label><input type="text" id="bdD" value="'+esc(s.descrizione||'')+'" placeholder="Es. Spesa al supermercato" list="bdDl" autocomplete="off"><datalist id="bdDl">'+Object.keys(descs).slice(0,200).map(function(d){ return '<option value="'+esc(d)+'">'; }).join('')+'</datalist>'+
-    '<label class="f">Categoria</label><div class="catpick" id="bdC">'+BUD_CATS.map(function(c){ return '<button type="button" class="'+(c.k===(s.categoria||'Altro')?'on':'')+'" data-act="bdPick" data-k="'+esc(c.k)+'">'+c.ic+' '+esc(c.k)+'</button>'; }).join('')+'</div>'+
-    '<div class="grid2"><div><label class="f">Data</label><input type="date" id="bdT" value="'+esc(s.data||ymd(today()))+'"></div>'+
-    '<div><label class="f">Pagato da</label><select id="bdP">'+opts([['','—']].concat(pp.map(function(p){ return [p,p]; })), s.chi||'')+'</select></div></div>'+
+    '<label class="f">Descrizione</label><input type="text" id="bdD" value="'+esc(s.descrizione||'')+'" placeholder="'+(e?'Es. Reso Amazon':'Es. Spesa al supermercato')+'" list="bdDl" autocomplete="off"><datalist id="bdDl">'+Object.keys(descs).slice(0,200).map(function(d){ return '<option value="'+esc(d)+'">'; }).join('')+'</datalist>'+
+    '<label class="f">Categoria</label><div class="catpick" id="bdC">'+budCatPick(e, s.categoria)+'</div>'+
+    '<label class="f">Data</label><input type="date" id="bdT" value="'+esc(s.data||ymd(today()))+'">'+
     (s.autore?'<p class="small muted">Inserita da '+esc(s.autore)+'</p>':'')+
     '<div class="acts">'+(s.id?'<button class="btn danger" data-act="budDel">Elimina</button>':'')+'<span class="grow"></span><button class="btn ghost" data-act="close">Annulla</button><button class="btn primary" data-act="budSave">Salva</button></div>');
   if (!s.id){ var i=document.getElementById('bdI'); if(i) i.focus(); }
 }
+ACT.bdTipo = function(el){
+  var t=el.getAttribute('data-t'); if (t===S.bdTipo) return;
+  S.bdTipo=t; S.bdTouched=false;
+  [].forEach.call(document.querySelectorAll('#bdTipo button'),function(b){ b.classList.toggle('on', b===el); });
+  var e=t==='entrata';
+  document.getElementById('bdC').innerHTML = budCatPick(e, e?'Rimborso/Reso':'Spesa alimentare');
+  var h=document.getElementById('bdH'); if (h && !(S.budEdit||{}).id) h.textContent = e?'Nuova entrata':'Nuova uscita';
+  document.getElementById('bdD').placeholder = e?'Es. Reso Amazon':'Es. Spesa al supermercato';
+  budSuggest(val('bdD'));
+};
 ACT.bdPick = function(el){ [].forEach.call(document.querySelectorAll('#bdC button'),function(b){ b.classList.toggle('on', b===el); }); S.bdTouched=true; };
 ACT.budSave = function(){
-  var o=S.budEdit||{}, on=document.querySelector('#bdC button.on');
-  var s={id:o.id||uid(), importo:parseEuro(val('bdI')), descrizione:cap(val('bdD').trim()), categoria:on?on.getAttribute('data-k'):'Altro', data:val('bdT'), chi:val('bdP'), autore:o.autore||S.name, creato:o.creato||Date.now()};
+  var o=S.budEdit||{}, on=document.querySelector('#bdC button.on'), e=S.bdTipo==='entrata';
+  var s={id:o.id||uid(), tipo:e?'entrata':'uscita', importo:parseEuro(val('bdI')), descrizione:cap(val('bdD').trim()), categoria:on?on.getAttribute('data-k'):(e?'Rimborso/Reso':'Altro'), data:val('bdT'), chi:'', autore:o.autore||S.name, creato:o.creato||Date.now()};
   if (!(s.importo>0)){ toast('Scrivi l’importo'); document.getElementById('bdI').focus(); return; }
   if (!s.data){ toast('Scegli la data'); return; }
   closeModal(); S.bdTouched=false; S.budMonth=s.data.slice(0,7);
-  save('saveSpesaBudget',[s], function(){ S.spese=(S.spese||[]).filter(function(x){ return x.id!==s.id; }).concat([s]); }, o.id?'Spesa aggiornata':'Spesa aggiunta: '+euro(s.importo)).catch(function(){});
+  save('saveSpesaBudget',[s], function(){ S.spese=(S.spese||[]).filter(function(x){ return x.id!==s.id; }).concat([s]); },
+    o.id?(e?'Entrata aggiornata':'Uscita aggiornata'):(e?'Entrata aggiunta: + ':'Uscita aggiunta: ')+euro(s.importo)).catch(function(){});
 };
 ACT.budDel = function(el){
   if (!confirmBtn(el,'Sicuro? Elimina')) return;
   var id=S.budEdit.id; closeModal();
-  save('deleteSpesaBudget',[id], function(){ S.spese=S.spese.filter(function(x){ return x.id!==id; }); }, 'Voce eliminata dal budget').catch(function(){});
+  save('deleteSpesaBudget',[id], function(){ S.spese=S.spese.filter(function(x){ return x.id!==id; }); }, 'Movimento eliminato').catch(function(){});
 };
 ACT.budSet = function(){
   openModal('<h2>Budget mensile</h2><p class="small muted" style="margin:0">Quanto pensate di spendere al mese, in tutto. Lascia vuoto per non usarlo.</p><label class="f">Importo (€)</label><input type="text" inputmode="decimal" id="bsI" class="bigin" value="'+(S.settings.budget?esc(S.settings.budget):'')+'" placeholder="Es. 2000">'+
     '<div class="acts"><span class="grow"></span><button class="btn ghost" data-act="close">Annulla</button><button class="btn primary" data-act="budSetOk">Salva</button></div>');
 };
 ACT.budSetOk = function(){ var n=Math.round(parseEuro(val('bsI'))); closeModal(); save('setBudget',[n], function(){ S.settings.budget=n; }, 'Budget salvato').catch(function(){}); };
-/* categoria suggerita dalla descrizione (in base alle spese già fatte) */
+/* categoria suggerita dalla descrizione (in base ai movimenti già inseriti dello stesso tipo) */
 function budSuggest(desc){
   if (S.bdTouched) return;
-  var d=norm(desc); if (!d) return;
-  var m=(S.spese||[]).filter(function(x){ return norm(x.descrizione)===d; }).sort(function(a,b){ return b.creato-a.creato; })[0];
+  var d=norm(desc), ent=S.bdTipo==='entrata'; if (!d) return;
+  var m=(S.spese||[]).filter(function(x){ return norm(x.descrizione)===d && isEntrata(x)===ent; }).sort(function(a,b){ return b.creato-a.creato; })[0];
   if (!m) return;
   [].forEach.call(document.querySelectorAll('#bdC button'),function(b){ b.classList.toggle('on', b.getAttribute('data-k')===m.categoria); });
 }
 
 /* ---------- esportazione .xlsx (creata direttamente sul telefono) ---------- */
 ACT.budXlsx = function(){
-  var ym=S.budMonth, list=speseMese(ym).slice().sort(function(a,b){ return a.data.localeCompare(b.data) || a.creato-b.creato; });
+  var ym=S.budMonth, list=movMese(ym).slice().sort(function(a,b){ return a.data.localeCompare(b.data) || a.creato-b.creato; });
   if (!list.length) return;
-  var blob=buildXlsx(ym, list), name='Spese '+ymLabel(ym)+'.xlsx';
+  var blob=buildXlsx(ym, list), name='Budget '+ymLabel(ym)+'.xlsx';
   try {
     var url=URL.createObjectURL(blob), a=document.createElement('a');
     a.href=url; a.download=name; a.target='_self'; a.rel='noopener';
@@ -1870,19 +1906,28 @@ function buildXlsx(ym, list){
       rows.map(function(r,i){ return '<row r="'+(i+1)+'">'+r.map(function(v,c){ return v==null?'':cell(i+1,c,v); }).join('')+'</row>'; }).join('')+'</sheetData></worksheet>';
   }
   function serial(ds){ var d=parseYmd(ds); return Math.round((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-Date.UTC(1899,11,30))/864e5); }
-  var H=2, DATE=3, EUR=4, EURB=5, B=1, n=list.length, tot=sum(list);
-  var r1=[[{v:'Data',s:H},{v:'Descrizione',s:H},{v:'Categoria',s:H},{v:'Pagato da',s:H},{v:'Importo (€)',s:H}]];
-  list.forEach(function(s){ r1.push([{v:serial(s.data),s:DATE},{v:s.descrizione||''},{v:s.categoria||''},{v:s.chi||''},{v:Number(s.importo)||0,s:EUR}]); });
-  r1.push([]); r1.push([null,null,null,{v:'Totale',s:B},{f:'SUM(E2:E'+(n+1)+')',v:tot,s:EURB}]);
-  var byC={}, byP={}; list.forEach(function(s){ byC[s.categoria]=(byC[s.categoria]||0)+s.importo; var p=s.chi||'Non indicato'; byP[p]=(byP[p]||0)+s.importo; });
-  var r2=[[{v:'Categoria',s:H},{v:'Totale (€)',s:H},{v:'%',s:H}]];
-  Object.keys(byC).sort(function(a,b){ return byC[b]-byC[a]; }).forEach(function(k){ var rr=r2.length+1; r2.push([{v:k},{f:'SUMIF(Spese!C:C,"'+k.replace(/"/g,'""')+'",Spese!E:E)',v:byC[k],s:EUR},{f:'IF(B$TOT=0,0,B'+rr+'/B$TOT)',v:byC[k]/tot,s:6}]); });
-  var totRow=r2.length+1;
-  r2.forEach(function(r,i){ if(i && r[2]) r[2].f=r[2].f.replace(/\$TOT/g,'$'+totRow); });
-  r2.push([{v:'Totale',s:B},{f:'SUM(B2:B'+(totRow-1)+')',v:tot,s:EURB},null]);
-  r2.push([]); r2.push([{v:'Pagato da',s:H},{v:'Totale (€)',s:H},null]);
-  Object.keys(byP).forEach(function(k){ r2.push([{v:k},{v:Math.round(byP[k]*100)/100,s:EUR},null]); });
-  if (+S.settings.budget){ r2.push([]); r2.push([{v:'Budget del mese',s:B},{v:+S.settings.budget,s:EUR},null]); r2.push([{v:'Differenza',s:B},{f:'B'+(r2.length-0)+'-B'+totRow,v:+S.settings.budget-tot,s:EURB},null]); }
+  var H=2, DATE=3, EUR=4, EURB=5, B=1, n=list.length, usc=list.filter(function(s){ return !isEntrata(s); }), ent=list.filter(isEntrata), tu=sum(usc), te=sum(ent);
+  function q(t){ return '"'+String(t).replace(/"/g,'""')+'"'; }
+  var r1=[[{v:'Data',s:H},{v:'Tipo',s:H},{v:'Descrizione',s:H},{v:'Categoria',s:H},{v:'Importo (€)',s:H}]];
+  list.forEach(function(s){ r1.push([{v:serial(s.data),s:DATE},{v:isEntrata(s)?'Entrata':'Uscita'},{v:s.descrizione||''},{v:s.categoria||''},{v:Number(s.importo)||0,s:EUR}]); });
+  r1.push([]);
+  r1.push([null,null,null,{v:'Totale uscite',s:B},{f:'SUMIF(B2:B'+(n+1)+',"Uscita",E2:E'+(n+1)+')',v:tu,s:EURB}]);
+  r1.push([null,null,null,{v:'Totale entrate',s:B},{f:'SUMIF(B2:B'+(n+1)+',"Entrata",E2:E'+(n+1)+')',v:te,s:EURB}]);
+  r1.push([null,null,null,{v:'Saldo',s:B},{f:'E'+(n+4)+'-E'+(n+3),v:te-tu,s:EURB}]);
+  var r2=[];
+  function blocco(titolo, tipo, lista, tot){
+    var byC={}; lista.forEach(function(s){ byC[s.categoria]=(byC[s.categoria]||0)+s.importo; });
+    var start=r2.length+2, keys=Object.keys(byC).sort(function(a,b){ return byC[b]-byC[a]; });
+    r2.push([{v:titolo,s:H},{v:'Totale (€)',s:H},{v:'%',s:H}]);
+    var totRow=start+keys.length;
+    keys.forEach(function(k,i){ var rr=start+i; r2.push([{v:k},{f:'SUMIFS(Movimenti!E:E,Movimenti!B:B,"'+tipo+'",Movimenti!D:D,'+q(k)+')',v:byC[k],s:EUR},{f:'IF(B$'+totRow+'=0,0,B'+rr+'/B$'+totRow+')',v:tot?byC[k]/tot:0,s:6}]); });
+    r2.push([{v:'Totale '+titolo.toLowerCase(),s:B},{f:keys.length?'SUM(B'+start+':B'+(totRow-1)+')':'0',v:tot,s:EURB},null]);
+    r2.push([]);
+    return totRow;
+  }
+  var tuRow=blocco('Uscite','Uscita',usc,tu), teRow=blocco('Entrate','Entrata',ent,te);
+  r2.push([{v:'Saldo del mese',s:B},{f:'B'+teRow+'-B'+tuRow,v:te-tu,s:EURB},null]);
+  if (+S.settings.budget){ r2.push([{v:'Budget uscite',s:B},{v:+S.settings.budget,s:EUR},null]); r2.push([{v:'Budget residuo',s:B},{f:'B'+r2.length+'-B'+tuRow,v:+S.settings.budget-tu,s:EURB},null]); }
   var styles='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'+
     '<numFmts count="2"><numFmt numFmtId="164" formatCode="dd/mm/yyyy"/><numFmt numFmtId="165" formatCode="&quot;€&quot;\\ #,##0.00"/></numFmts>'+
     '<fonts count="3"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font></fonts>'+
@@ -1895,10 +1940,10 @@ function buildXlsx(ym, list){
   var NS='http://schemas.openxmlformats.org/', files=[
     ['[Content_Types].xml','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="'+NS+'package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/worksheets/sheet2.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>'],
     ['_rels/.rels','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="'+NS+'package/2006/relationships"><Relationship Id="rId1" Type="'+NS+'officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'],
-    ['xl/workbook.xml','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="'+NS+'spreadsheetml/2006/main" xmlns:r="'+NS+'officeDocument/2006/relationships"><sheets><sheet name="Spese" sheetId="1" r:id="rId1"/><sheet name="Riepilogo" sheetId="2" r:id="rId2"/></sheets><calcPr calcId="0" fullCalcOnLoad="1"/></workbook>'],
+    ['xl/workbook.xml','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="'+NS+'spreadsheetml/2006/main" xmlns:r="'+NS+'officeDocument/2006/relationships"><sheets><sheet name="Movimenti" sheetId="1" r:id="rId1"/><sheet name="Riepilogo" sheetId="2" r:id="rId2"/></sheets><calcPr calcId="0" fullCalcOnLoad="1"/></workbook>'],
     ['xl/_rels/workbook.xml.rels','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="'+NS+'package/2006/relationships"><Relationship Id="rId1" Type="'+NS+'officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="'+NS+'officeDocument/2006/relationships/worksheet" Target="worksheets/sheet2.xml"/><Relationship Id="rId3" Type="'+NS+'officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>'],
     ['xl/styles.xml',styles],
-    ['xl/worksheets/sheet1.xml',sheet(r1,[12,40,22,16,14])],
+    ['xl/worksheets/sheet1.xml',sheet(r1,[12,10,40,20,14])],
     ['xl/worksheets/sheet2.xml',sheet(r2,[24,16,10])]
   ];
   return zipStore(files.map(function(f){ return {name:f[0], data:new TextEncoder().encode(f[1])}; }), 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
