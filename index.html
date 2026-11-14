@@ -182,6 +182,16 @@ label.f{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}
 .item.done .tt{text-decoration:line-through;color:var(--muted)}
 .item.done .q{color:var(--muted)}
 .late{color:var(--danger);font-weight:600}
+.item.offer{background:linear-gradient(90deg,var(--accent-soft),transparent 75%);box-shadow:inset 4px 0 0 #e8590c}
+.item.offer.done{background:none;box-shadow:none}
+.offb{display:inline-block;font-size:10.5px;font-weight:800;background:#e8590c;color:#fff;border-radius:6px;padding:2px 6px;margin-right:7px;vertical-align:2px;letter-spacing:.03em}
+.item.done .offb{background:var(--muted)}
+.offt{color:#c2410c;font-weight:600}
+:root[data-theme=dark] .offt{color:#ff9a5c}
+.offtog{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:14px;font-weight:600;white-space:nowrap;background:var(--card);cursor:pointer}
+.offtog input{width:20px;height:20px;margin:0;accent-color:#e8590c}
+.offtog:has(input:checked){border-color:#e8590c;background:#fff1e6;color:#c2410c}
+:root[data-theme=dark] .offtog:has(input:checked){background:#3a2414;color:#ff9a5c}
 .listbar{display:flex;gap:8px;justify-content:space-between;align-items:center;margin:4px 0 12px;flex-wrap:wrap}
 
 /* ricette, scadenze, bambini */
@@ -1249,7 +1259,7 @@ function acMatches(q){
   return pre.sort(srt).concat(word.sort(srt)).slice(0,8);
 }
 function newSpesaItem(o){
-  return {id:uid(), testo:o.testo, categoria:o.categoria||'Altro', fatto:false, autore:S.name, creato:Date.now(), scadenza:'', qta:o.qta||'', unita:o.unita||'', assegnato:'', ricorrenza:''};
+  return {id:uid(), testo:o.testo, categoria:o.categoria||'Altro', fatto:false, autore:S.name, creato:Date.now(), scadenza:'', qta:o.qta||'', unita:o.unita||'', assegnato:'', ricorrenza:'', offerta:!!o.offerta};
 }
 
 /* =========================================================
@@ -1272,7 +1282,7 @@ function groups(type, items, metaFn){
     html += '<div class="card grp'+(closed?' closed':'')+'"><button class="grp-h" data-act="coll" data-k="'+esc(ck)+'"><span class="car">▾</span>'+esc(cat)+'<span class="cnt">'+open+' / '+its.length+'</span></button><div class="items">';
     shown.forEach(function(x){
       var meta = metaFn(x, td);
-      html += '<div class="item'+(x.fatto?' done':'')+'"><input type="checkbox" data-act="tog" data-type="'+type+'" data-id="'+esc(x.id)+'" '+(x.fatto?'checked':'')+' aria-label="Spunta"><button class="body" data-act="editIt" data-type="'+type+'" data-id="'+esc(x.id)+'"><div class="tt">'+(x.qta?'<span class="q">'+esc(fmtQta(x.qta,x.unita))+'</span>':'')+esc(x.testo)+'</div>'+(meta.length?'<div class="mt">'+meta.join(' · ')+'</div>':'')+'</button></div>';
+      html += '<div class="item'+(x.fatto?' done':'')+(x.offerta?' offer':'')+'"><input type="checkbox" data-act="tog" data-type="'+type+'" data-id="'+esc(x.id)+'" '+(x.fatto?'checked':'')+' aria-label="Spunta"><button class="body" data-act="editIt" data-type="'+type+'" data-id="'+esc(x.id)+'"><div class="tt">'+(x.offerta?'<span class="offb">🏷️ OFFERTA</span>':'')+(x.qta?'<span class="q">'+esc(fmtQta(x.qta,x.unita))+'</span>':'')+esc(x.testo)+'</div>'+(meta.length?'<div class="mt">'+meta.join(' · ')+'</div>':'')+'</button></div>';
     });
     html += '</div></div>';
   });
@@ -1323,18 +1333,22 @@ function askNewCat(sel){
    LISTA DELLA SPESA
    ========================================================= */
 VIEWS.spesa = function(){
-  var html = '<div class="card"><div class="addrow"><div class="main"><input type="text" id="addT" placeholder="Cosa serve? Es. pollo, latte…" autocomplete="off" autocapitalize="sentences" enterkeyhint="next"><div class="ac" id="ac" style="display:none"></div></div>'+
+  var html = '<div class="card"><div class="spread" style="margin-bottom:8px"><b class="small muted">Aggiungi alla lista</b><label class="offtog"><input type="checkbox" id="addO"> 🏷️ In offerta</label></div><div class="addrow"><div class="main"><input type="text" id="addT" placeholder="Cosa serve? Es. pollo, latte…" autocomplete="off" autocapitalize="sentences" enterkeyhint="next"><div class="ac" id="ac" style="display:none"></div></div>'+
     '<input type="text" inputmode="decimal" id="addQ" class="qty" placeholder="Q.tà" autocomplete="off" enterkeyhint="done">'+
     '<select id="addU" class="unit">'+opts(UNITA,'')+'</select></div>'+
     '<button class="btn primary block" style="margin-top:8px" data-act="addSpesa">Aggiungi</button>'+
-    '<div class="small muted" style="margin-top:6px">Scrivi le prime lettere e scegli dall’elenco. Puoi anche scrivere «500g cosce di pollo» o più cose separate da virgola.</div></div>';
+    '<div class="small muted" style="margin-top:6px">Scrivi le prime lettere e scegli dall’elenco. Puoi anche scrivere «500g cosce di pollo» o più cose separate da virgola. Spunta «In offerta» per i prodotti da prendere dal volantino.</div></div>';
   // comprati di recente
   var inList={}; S.spesa.forEach(function(x){ if(!x.fatto) inList[norm(x.testo)]=1; });
   var rec=(S.prodotti||[]).filter(function(p){ return p.last && !inList[p.id]; }).sort(function(a,b){ return b.last-a.last; }).slice(0,16);
   if (rec.length) html += '<div style="margin:0 0 10px"><div class="small muted" style="margin:0 0 4px">Comprati di recente · tocca per rimetterli in lista</div><div class="chips">'+rec.map(function(p){ return '<button class="pill" data-act="quickAdd" data-n="'+esc(p.nome)+'">+ '+esc(p.nome)+'</button>'; }).join('')+'</div></div>';
   html += listBar('spesa');
   if (!S.spesa.length) return html + '<div class="card empty">La lista è vuota. Aggiungi la prima cosa da comprare!</div>';
-  return html + groups('spesa', S.spesa, function(x){ var m=[]; if (x.autore) m.push('da '+esc(x.autore)); return m; });
+  var nOff=S.spesa.filter(function(x){ return x.offerta && !x.fatto; }).length;
+  if (!nOff) S.offOnly=false;
+  if (nOff) html += '<div class="chips" style="margin:-4px 0 10px"><button class="pill'+(S.offOnly?' on':'')+'" data-act="offOnly">🏷️ '+(S.offOnly?'Mostra tutto':'Solo offerte ('+nOff+')')+'</button></div>';
+  var items = S.offOnly ? S.spesa.filter(function(x){ return x.offerta; }) : S.spesa;
+  return html + groups('spesa', items, function(x){ var m=[]; if (x.offerta && !x.fatto) m.push('<span class="offt">prendere quella del volantino</span>'); if (x.autore) m.push('da '+esc(x.autore)); return m; });
 };
 function acRender(){
   var inp=document.getElementById('addT'), box=document.getElementById('ac'); if(!inp||!box) return;
@@ -1361,29 +1375,35 @@ ACT.acNew = function(){ acClose(); ACT.addSpesa(); };
 ACT.addSpesa = function(){
   var inp=document.getElementById('addT'), raw=inp.value.trim();
   if(!raw){ inp.focus(); return; }
+  var off=checked('addO'), offRe=/\s*\b(?:in\s+offerta|in\s+promozione|in\s+promo|(?:del|dal)\s+volantino)\b\s*/i;
+  if (offRe.test(raw)){ off=true; raw=raw.replace(offRe,' ').trim(); if(!raw){ inp.focus(); return; } }
   var q=val('addQ').trim(), u=val('addU'), parts=raw.split(/\s*,\s*/).filter(Boolean), add=[], unknown=[];
   parts.forEach(function(p){
     var pq=parseQta(p), single=parts.length===1;
-    var it={testo:cap(pq.testo), qta: pq.qta || (single?q:''), unita: pq.qta ? pq.unita : (single?u:'')};
+    var it={testo:cap(pq.testo), qta: pq.qta || (single?q:''), unita: pq.qta ? pq.unita : (single?u:''), offerta:off};
     if (it.qta && !it.unita) it.unita='pz';
     var k=known(it.testo);
     if (k){ it.testo=k.nome; it.categoria=k.cat; add.push(it); } else unknown.push(it);
   });
-  inp.value=''; document.getElementById('addQ').value=''; document.getElementById('addU').value=''; acClose();
+  inp.value=''; document.getElementById('addQ').value=''; document.getElementById('addU').value=''; document.getElementById('addO').checked=false; acClose();
   addSpesaItems(add);
   if (unknown.length){ S.newQueue=unknown; askNewProduct(); } else inp.focus();
 };
 function addSpesaItems(list){
   var items=[], skipped=[];
   list.forEach(function(it){
-    var dup = S.spesa.some(function(x){ return !x.fatto && norm(x.testo)===norm(it.testo); });
-    if (dup && !it.qta) skipped.push(it.testo); else items.push(newSpesaItem(it));
+    var dup = S.spesa.filter(function(x){ return !x.fatto && norm(x.testo)===norm(it.testo); })[0];
+    if (dup && !it.qta){
+      if (it.offerta && !dup.offerta) save('updateItem',['spesa',dup.id,{offerta:true}], function(){ dup.offerta=true; }, dup.testo+': segnato in offerta').catch(function(){});
+      else skipped.push(it.testo);
+    } else items.push(newSpesaItem(it));
   });
   if (skipped.length) toast(skipped.join(', ')+(skipped.length===1?' è già':' sono già')+' in lista');
   if (!items.length) return;
   save('addItems',['spesa',items], function(){ S.spesa=S.spesa.concat(items); }).catch(function(){});
   setTimeout(function(){ var n=document.getElementById('addT'); if(n && !document.querySelector('.ov')) n.focus(); },0);
 }
+ACT.offOnly = function(){ S.offOnly=!S.offOnly; render(); };
 ACT.quickAdd = function(el){ var n=el.getAttribute('data-n'); addSpesaItems([{testo:n, categoria:catOf(n)}]); };
 function askNewProduct(){
   var it=S.newQueue[0]; if(!it) return;
@@ -1408,11 +1428,12 @@ function editSpesa(id){
   openModal('<h2>Modifica</h2><label class="f">Prodotto</label><input type="text" id="edT" value="'+esc(x.testo)+'">'+
     '<div class="grid2"><div><label class="f">Quantità</label><input type="text" inputmode="decimal" id="edQ" value="'+esc(String(x.qta||'').replace('.',','))+'"></div><div><label class="f">Unità</label><select id="edU">'+opts(UNITA,x.unita)+'</select></div></div>'+
     '<label class="f">Categoria</label>'+catSelect('edC','spesa',x.categoria)+
+    '<label class="chk"><input type="checkbox" id="edO" '+(x.offerta?'checked':'')+'> 🏷️ In offerta: prendere quello del volantino</label>'+
     (x.autore?'<p class="small muted">Aggiunto da '+esc(x.autore)+'</p>':'')+
     '<div class="acts"><button class="btn danger" data-act="delIt" data-type="spesa" data-id="'+esc(id)+'">Elimina</button><span class="grow"></span><button class="btn ghost" data-act="close">Annulla</button><button class="btn primary" data-act="saveSpesa" data-id="'+esc(id)+'">Salva</button></div>');
 }
 ACT.saveSpesa = function(el){
-  var id=el.getAttribute('data-id'), p={testo:cap(val('edT').trim()), qta:val('edQ').trim(), unita:val('edU'), categoria:val('edC')};
+  var id=el.getAttribute('data-id'), p={testo:cap(val('edT').trim()), qta:val('edQ').trim(), unita:val('edU'), categoria:val('edC'), offerta:checked('edO')};
   if (p.categoria==='__new') p.categoria='Altro';
   if (p.qta && !p.unita) p.unita='pz';
   if (!p.qta) p.unita='';
@@ -1725,7 +1746,7 @@ VIEWS.settings = function(){
     '<div class="card"><label class="f" style="margin-top:0">Questa settimana corrisponde alla settimana del menu n°</label><div class="row" style="flex-wrap:nowrap"><select id="wkSel">'+[1,2,3,4].map(function(n){return '<option'+(n===c.w+1?' selected':'')+'>'+n+'</option>';}).join('')+'</select><button class="btn primary" data-act="saveWeek">Salva</button></div><p class="small muted">Vale per tutti: il ciclo di 28 giorni ripartirà da qui.</p></div>'+
     '<div class="card"><div class="row"><button class="btn" data-act="go" data-v="cats">🗂 Ordine categorie spesa</button><button class="btn" data-act="go" data-v="prodotti">🏷 Prodotti salvati</button><button class="btn" data-act="go" data-v="piatti">🍳 Piatti extra e rotazione</button></div></div>'+
     '<div class="card"><h3>🎤 Comandi vocali</h3><p class="small muted" style="margin-top:0">Dite a Google Home o al telefono «Hey Google, crea un\u2019attività:» seguito da:</p><ul class="ingl small">'+
-      '<li><b>spesa sardine</b> · <b>spesa latte, pane e uova</b></li><li><b>spesa 500 grammi di pollo</b> · <b>compra il detersivo</b></li>'+
+      '<li><b>spesa sardine</b> · <b>spesa latte, pane e uova</b></li><li><b>spesa 500 grammi di pollo</b> · <b>compra il detersivo</b></li><li><b>spesa tonno in offerta</b> · <b>spesa pasta e sugo, tutto in offerta</b></li>'+
       '<li><b>budget 15 euro Sole365</b> · <b>budget ieri 40 euro benzina</b></li><li><b>ho speso 23 euro e 50 in farmacia</b></li><li><b>entrata 50 euro reso Amazon</b> · <b>entrata 200 euro giroconto</b></li></ul>'+
       '<p class="small muted" style="margin-bottom:0">In un paio di minuti compare qui. Se Google Tasks mostra «⚠️ Non capito», riprova con un\u2019altra frase o aggiungilo a mano.</p></div>'+
     '<div class="card small muted">Agenda: Google Calendar «'+esc(S.settings.calName||'Famiglia')+'».<br>Tutto il resto: Google Sheet «Dati app famiglia» nel Drive di chi ha pubblicato l’app.<br>I dati si aggiornano da soli, oppure con il tasto ↻ in alto.</div>';
