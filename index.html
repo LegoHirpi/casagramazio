@@ -1929,28 +1929,31 @@ function buildXlsx(ym, list){
   function serial(ds){ var d=parseYmd(ds); return Math.round((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-Date.UTC(1899,11,30))/864e5); }
   var H=2, DATE=3, EUR=4, EURB=5, B=1, n=list.length, usc=list.filter(function(s){ return !isEntrata(s); }), ent=list.filter(isEntrata), tu=sum(usc), te=sum(ent);
   function q(t){ return '"'+String(t).replace(/"/g,'""')+'"'; }
-  var r1=[[{v:'Data',s:H},{v:'Tipo',s:H},{v:'Descrizione',s:H},{v:'Categoria',s:H},{v:'Importo (€)',s:H}]];
-  list.forEach(function(s){ r1.push([{v:serial(s.data),s:DATE},{v:isEntrata(s)?'Entrata':'Uscita'},{v:s.descrizione||''},{v:s.categoria||''},{v:Number(s.importo)||0,s:EUR}]); });
+  function segno(s){ return (isEntrata(s)?1:-1)*(Number(s.importo)||0); }
+  var D='D2:D'+(n+1);
+  /* Movimenti: entrate positive, uscite negative */
+  var r1=[[{v:'Data',s:H},{v:'Descrizione',s:H},{v:'Categoria',s:H},{v:'Importo (€)',s:H}]];
+  list.forEach(function(s){ r1.push([{v:serial(s.data),s:DATE},{v:s.descrizione||''},{v:s.categoria||''},{v:segno(s),s:EUR}]); });
   r1.push([]);
-  r1.push([null,null,null,{v:'Totale uscite',s:B},{f:'SUMIF(B2:B'+(n+1)+',"Uscita",E2:E'+(n+1)+')',v:tu,s:EURB}]);
-  r1.push([null,null,null,{v:'Totale entrate',s:B},{f:'SUMIF(B2:B'+(n+1)+',"Entrata",E2:E'+(n+1)+')',v:te,s:EURB}]);
-  r1.push([null,null,null,{v:'Saldo',s:B},{f:'E'+(n+4)+'-E'+(n+3),v:te-tu,s:EURB}]);
+  r1.push([null,null,{v:'Totale uscite',s:B},{f:'SUMIF('+D+',"<0")',v:-tu,s:EURB}]);
+  r1.push([null,null,{v:'Totale entrate',s:B},{f:'SUMIF('+D+',">0")',v:te,s:EURB}]);
+  r1.push([null,null,{v:'Saldo',s:B},{f:'SUM('+D+')',v:te-tu,s:EURB}]);
   var r2=[];
-  function blocco(titolo, tipo, lista, tot){
+  function blocco(titolo, cond, lista, tot, sg){
     var byC={}; lista.forEach(function(s){ byC[s.categoria]=(byC[s.categoria]||0)+s.importo; });
     var start=r2.length+2, keys=Object.keys(byC).sort(function(a,b){ return byC[b]-byC[a]; });
     r2.push([{v:titolo,s:H},{v:'Totale (€)',s:H},{v:'%',s:H}]);
     var totRow=start+keys.length;
-    keys.forEach(function(k,i){ var rr=start+i; r2.push([{v:k},{f:'SUMIFS(Movimenti!E:E,Movimenti!B:B,"'+tipo+'",Movimenti!D:D,'+q(k)+')',v:byC[k],s:EUR},{f:'IF(B$'+totRow+'=0,0,B'+rr+'/B$'+totRow+')',v:tot?byC[k]/tot:0,s:6}]); });
-    r2.push([{v:'Totale '+titolo.toLowerCase(),s:B},{f:keys.length?'SUM(B'+start+':B'+(totRow-1)+')':'0',v:tot,s:EURB},null]);
+    keys.forEach(function(k,i){ var rr=start+i; r2.push([{v:k},{f:'SUMIFS(Movimenti!D:D,Movimenti!C:C,'+q(k)+',Movimenti!D:D,"'+cond+'")',v:sg*byC[k],s:EUR},{f:'IF(B$'+totRow+'=0,0,B'+rr+'/B$'+totRow+')',v:tot?byC[k]/tot:0,s:6}]); });
+    r2.push([{v:'Totale '+titolo.toLowerCase(),s:B},{f:keys.length?'SUM(B'+start+':B'+(totRow-1)+')':'0',v:sg*tot,s:EURB},null]);
     r2.push([]);
     return totRow;
   }
-  var tuRow=blocco('Uscite','Uscita',usc,tu), teRow=blocco('Entrate','Entrata',ent,te);
-  r2.push([{v:'Saldo del mese',s:B},{f:'B'+teRow+'-B'+tuRow,v:te-tu,s:EURB},null]);
-  if (+S.settings.budget){ r2.push([{v:'Budget uscite',s:B},{v:+S.settings.budget,s:EUR},null]); r2.push([{v:'Budget residuo',s:B},{f:'B'+r2.length+'-B'+tuRow,v:+S.settings.budget-tu,s:EURB},null]); }
+  var tuRow=blocco('Uscite','<0',usc,tu,-1), teRow=blocco('Entrate','>0',ent,te,1);
+  r2.push([{v:'Saldo del mese',s:B},{f:'B'+teRow+'+B'+tuRow,v:te-tu,s:EURB},null]);
+  if (+S.settings.budget){ r2.push([{v:'Budget uscite',s:B},{v:+S.settings.budget,s:EUR},null]); r2.push([{v:'Budget residuo',s:B},{f:'B'+r2.length+'+B'+tuRow,v:+S.settings.budget-tu,s:EURB},null]); }
   var styles='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'+
-    '<numFmts count="2"><numFmt numFmtId="164" formatCode="dd/mm/yyyy"/><numFmt numFmtId="165" formatCode="&quot;€&quot;\\ #,##0.00"/></numFmts>'+
+    '<numFmts count="2"><numFmt numFmtId="164" formatCode="dd/mm/yyyy"/><numFmt numFmtId="165" formatCode="&quot;€&quot;\\ #,##0.00;[Red]\\-&quot;€&quot;\\ #,##0.00"/></numFmts>'+
     '<fonts count="3"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font></fonts>'+
     '<fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF1B2435"/><bgColor indexed="64"/></patternFill></fill></fills>'+
     '<borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>'+
@@ -1964,7 +1967,7 @@ function buildXlsx(ym, list){
     ['xl/workbook.xml','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="'+NS+'spreadsheetml/2006/main" xmlns:r="'+NS+'officeDocument/2006/relationships"><sheets><sheet name="Movimenti" sheetId="1" r:id="rId1"/><sheet name="Riepilogo" sheetId="2" r:id="rId2"/></sheets><calcPr calcId="0" fullCalcOnLoad="1"/></workbook>'],
     ['xl/_rels/workbook.xml.rels','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="'+NS+'package/2006/relationships"><Relationship Id="rId1" Type="'+NS+'officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="'+NS+'officeDocument/2006/relationships/worksheet" Target="worksheets/sheet2.xml"/><Relationship Id="rId3" Type="'+NS+'officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>'],
     ['xl/styles.xml',styles],
-    ['xl/worksheets/sheet1.xml',sheet(r1,[12,10,40,20,14])],
+    ['xl/worksheets/sheet1.xml',sheet(r1,[12,40,20,14])],
     ['xl/worksheets/sheet2.xml',sheet(r2,[24,16,10])]
   ];
   return zipStore(files.map(function(f){ return {name:f[0], data:new TextEncoder().encode(f[1])}; }), 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
